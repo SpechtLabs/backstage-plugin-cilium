@@ -36,6 +36,7 @@ spec:
   cluster: resource:prod
   catalogRules: true
   allowWithin: true
+  l7Proxy: true
   defaultDeny:
     exclude: [kube-system]
   dns:
@@ -58,6 +59,7 @@ spec:
 | `cluster` | entity reference | required | the cluster's Resource; the kind defaults to Resource. Its endpoints are the Components and Resources that `dependsOn` it |
 | `catalogRules` | boolean | `true` | make flows from relations, `cilium-allow` and the metrics scraper. With `false`, only rule entities and each endpoint's own pods |
 | `allowWithin` | boolean | `true` | let each endpoint's pods reach each other on every port |
+| `l7Proxy` | boolean | `true` | whether the cluster's Cilium runs its L7 proxy (Envoy and the DNS proxy). With `false` there are no `toFQDNs` rules: a DNS name destination is allowed as `world` on the same ports, the rule's comment says so, and the default deny's DNS rule doesn't ask for the proxy |
 | `defaultDeny.exclude` | list of namespaces | `[]` | namespaces left out of the default deny ([Excluded namespaces](/understanding/excluded-namespaces/)) |
 | `dns.namespace` | namespace | `kube-system` | where the cluster DNS runs. Required when `dns` is set |
 | `dns.selector` | label selector | `k8s-app=kube-dns` when `dns` is unset; every pod in `dns.namespace` when `dns` is set without it | the cluster DNS pods every pod may query |
