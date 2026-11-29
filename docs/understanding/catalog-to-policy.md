@@ -17,7 +17,7 @@ flowchart LR
   cluster["Cluster<br>(Argo CD, Flux,<br>or your own apply)"]
   yaml --> catalog --> backend
   backend -- "/api/cilium" --> console
-  backend -- "every hour" --> gh --> cluster
+  backend -- "every 10 minutes" --> gh --> cluster
 ```
 
 ## In the catalog: shapes and relations
@@ -66,6 +66,6 @@ Publishing is stricter: a policy with an error isn't published. An error means t
 
 ## Publishing
 
-The publishing task runs every hour. For each policy with `spec.publish` whose repository `cilium.allowedRepos` lists, and without errors, it compares the rendered manifests with the file in the repository and, if they differ, updates the pull request or pushes. [Publish to GitHub](/guides/publish/) covers both flows.
+The publishing task runs every 10 minutes (`cilium.schedule` changes that). For each policy with `spec.publish` whose repository `cilium.allowedRepos` lists, and without errors, it compares the rendered manifests with the file in the repository and, if they differ, updates the pull request or pushes. [Publish to GitHub](/guides/publish/) covers both flows.
 
 The plugin never talks to the cluster. What Cilium enforces is whatever your GitOps tool last applied from the repository.

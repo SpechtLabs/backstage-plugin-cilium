@@ -450,7 +450,8 @@ function PublishCard(props: { status?: PublishStatus }) {
                 </span>
               ) : (
                 <span className="cl-muted">
-                  Not yet. Backstage publishes every hour (task cilium-publish).
+                  Not yet. Backstage publishes every 10 minutes (task
+                  cilium-publish).
                 </span>
               )}
             </dd>
