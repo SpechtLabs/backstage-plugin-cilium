@@ -56,7 +56,7 @@ config:
       - title: A pull request, kept up to date
         icon: mdi:source-pull
         details: >-
-          Every hour the manifests go to the repository your GitOps tool
+          Every 10 minutes the manifests go to the repository your GitOps tool
           applies, as one pull request that always holds a single commit, or
           as a direct push.
       - title: A check before you push

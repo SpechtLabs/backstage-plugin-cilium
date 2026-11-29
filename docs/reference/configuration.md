@@ -5,7 +5,7 @@ createTime: 2026/11/29 12:00:00
 permalink: /reference/configuration/
 ---
 
-The backend plugin has one configuration key of its own and reads two of Backstage's. The frontend plugin has none.
+The backend plugin has two configuration keys of its own and reads two of Backstage's. The frontend plugin has none.
 
 ## `cilium.allowedRepos`
 
@@ -24,6 +24,24 @@ cilium:
 The GitHub repositories Backstage may write manifests to. A policy entity's `spec.publish.repo` says where its manifests go; a repository missing from this list isn't written to, and the console shows _Not published: acme/k8s-deployment is not in Backstage's cilium.allowedRepos_. The comparison ignores case.
 
 The key is declared in the backend package's `config.d.ts`, so `backstage-cli config:check` knows it.
+
+## `cilium.schedule`
+
+```yaml
+cilium:
+  schedule:
+    frequency: { minutes: 10 }
+    timeout: { minutes: 5 }
+    initialDelay: { minutes: 3 }
+```
+
+| | |
+| --- | --- |
+| Type | Backstage scheduler definition: `frequency`, `timeout`, optional `initialDelay` and `scope` |
+| Default | every 10 minutes, a 5-minute timeout, 3 minutes after startup |
+| Read | at startup |
+
+When the publishing task, `cilium-publish`, runs. Durations take the scheduler's forms (`{ minutes: 10 }`, an ISO duration such as `PT10M`, or a cron expression for `frequency`). Keep `timeout` shorter than the interval. A run that finds the file already in the repository reads the catalog and compares, nothing more, so a short interval is cheap.
 
 ## Keys from Backstage
 
@@ -46,9 +64,6 @@ These aren't configurable:
 | | Value |
 | --- | --- |
 | Publishing task ID | `cilium-publish` |
-| Publishing frequency | every 60 minutes |
-| Publishing timeout | 5 minutes |
-| Delay before the first run after startup | 3 minutes |
 | How long the backend reuses a catalog read for the console | 1 minute |
 | How long the frontend reuses `/overview` | 1 minute |
 | GitHub API | `https://api.github.com` |

@@ -1,6 +1,9 @@
 import {
   coreServices,
   createBackendPlugin,
+  readSchedulerServiceTaskScheduleDefinitionFromConfig,
+  type RootConfigService,
+  type SchedulerServiceTaskScheduleDefinition,
 } from '@backstage/backend-plugin-api';
 import { stringifyEntityRef, type Entity } from '@backstage/catalog-model';
 import {
@@ -40,9 +43,34 @@ export const CATALOG_FIELDS = [
  *   GET /api/cilium/overview                          every policy
  *   GET /api/cilium/policies/:namespace/:name/file    one policy's manifests
  *
- * A policy with spec.publish is written to its repository every hour, as a
+ * A policy with spec.publish is written to its repository every 10 minutes
+ * (or on cilium.schedule), as a
  * pull request or a push, if cilium.allowedRepos lists the repository.
  */
+/**
+ * When the publishing task runs, unless cilium.schedule says otherwise. A
+ * run whose file is already in the repository only reads the catalog and
+ * compares, so a short cadence costs little.
+ */
+export const DEFAULT_PUBLISH_SCHEDULE: SchedulerServiceTaskScheduleDefinition =
+  {
+    frequency: { minutes: 10 },
+    timeout: { minutes: 5 },
+    // Let the catalog settle after a restart before reading it.
+    initialDelay: { minutes: 3 },
+  };
+
+/** The publishing task's schedule: cilium.schedule if set, else the default. */
+export function publishSchedule(
+  config: RootConfigService,
+): SchedulerServiceTaskScheduleDefinition {
+  return config.has('cilium.schedule')
+    ? readSchedulerServiceTaskScheduleDefinitionFromConfig(
+        config.getConfig('cilium.schedule'),
+      )
+    : DEFAULT_PUBLISH_SCHEDULE;
+}
+
 export const ciliumPlugin = createBackendPlugin({
   pluginId: 'cilium',
   register(env) {
@@ -161,10 +189,7 @@ export const ciliumPlugin = createBackendPlugin({
 
         await scheduler.scheduleTask({
           id: 'cilium-publish',
-          frequency: { minutes: 60 },
-          timeout: { minutes: 5 },
-          // Let the catalog settle after a restart before reading it.
-          initialDelay: { minutes: 3 },
+          ...publishSchedule(config),
           fn: async () => {
             const compiled = await current(0);
             for (const [ref, target] of publishing(compiled)) {

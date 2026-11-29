@@ -38,7 +38,7 @@ Each flow is allowed on both ends: as egress on the policy of the endpoint it le
 
 **Cards on entity pages.** A Component, Resource or API shows what reaches it and what it reaches. A rule entity shows the flows it adds.
 
-**Publishing.** Every hour the manifests go to a GitHub repository, as a pull request kept up to date or as a direct push. Applying them to the cluster stays with that repository and whatever syncs it (Argo CD, Flux, a CI job).
+**Publishing.** Every 10 minutes the manifests go to a GitHub repository, as a pull request kept up to date or as a direct push. Applying them to the cluster stays with that repository and whatever syncs it (Argo CD, Flux, a CI job).
 
 **A local check.** `backstage-cilium-render` renders a policy from local checkouts of your catalog repositories, lists its endpoints, flows and problems, and writes the manifests, so you can check a change before you push it.
 

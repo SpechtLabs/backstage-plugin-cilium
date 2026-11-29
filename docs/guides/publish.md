@@ -74,9 +74,9 @@ With `flow: push`, Contents is enough, but keep Pull requests if you might switc
 
 GitHub Enterprise Server isn't supported. The backend calls `https://api.github.com` directly.
 
-## 4. Wait for the hour, or run it now
+## 4. Wait for the next run, or run it now
 
-The backend schedules a task, `cilium-publish`, that runs every 60 minutes, starting three minutes after Backstage starts so the catalog can settle. Each run reads the catalog fresh, renders every policy with `spec.publish`, and publishes each one. A run that takes longer than five minutes is stopped.
+The backend schedules a task, `cilium-publish`, that runs every 10 minutes, starting three minutes after Backstage starts so the catalog can settle; [`cilium.schedule`](/reference/configuration/#cilium-schedule) changes both. Each run reads the catalog fresh, renders every policy with `spec.publish`, and publishes each one. A run that takes longer than five minutes is stopped.
 
 To run it right away, trigger `cilium-publish` from the Scheduled Tasks view of Backstage's DevTools plugin, if your Backstage has it.
 
