@@ -1,6 +1,6 @@
 {
   "name": "@spechtlabs/backstage-plugin-cilium-common",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared by the Cilium Backstage plugin's packages: the Cilium entity kind, its validation and relations, the catalog annotations, and the API types.",
   "license": "Apache-2.0",
   "homepage": "https://backstage-cilium.specht-labs.de",
