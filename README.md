@@ -204,12 +204,12 @@ Every change to a package comes with a changeset (`yarn changeset`).
 Merging to `main` keeps a release pull request open; merging that publishes
 to npm.
 
-The Release workflow publishes through npm's trusted publishing, which npm
-only lets you set up for a package that already exists. Before the very first
-release, an owner of the `@spechtlabs` npm scope runs `npm login` and then
-`node scripts/bootstrap-npm.mjs` once: it publishes an empty `0.0.0-stage`
-placeholder of each package that isn't on npm yet and makes this repository's
-`release.yaml` its trusted publisher. Re-run the Release workflow afterwards.
+The Release workflow publishes through npm's trusted publishing where a
+package trusts `release.yaml`, and with the `NPM_TOKEN` secret where it
+doesn't (npm sets trust up only for a package that exists). Publishes with
+the token are staged: npm holds each version until an owner approves it with
+2FA (`npm stage list`, `npm stage approve <id>`, or on npmjs.com), and shows a
+`0.0.0-stage` placeholder for a package that has no version yet.
 
 ## License
 
