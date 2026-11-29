@@ -193,6 +193,7 @@ describe('compileAll', () => {
     const [deny] = docs;
     expect(deny.spec.endpointSelector).toEqual({
       matchExpressions: [
+        { key: 'io.kubernetes.pod.namespace', operator: 'Exists' },
         {
           key: 'io.kubernetes.pod.namespace',
           operator: 'NotIn',

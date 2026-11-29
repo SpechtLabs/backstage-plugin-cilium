@@ -135,6 +135,8 @@ spec:
   endpointSelector:
     matchExpressions:
       - key: io.kubernetes.pod.namespace
+        operator: Exists
+      - key: io.kubernetes.pod.namespace
         operator: NotIn
         values:
           - kube-system

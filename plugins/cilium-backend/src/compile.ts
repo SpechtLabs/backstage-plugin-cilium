@@ -292,13 +292,17 @@ function baseline(policy: CiliumEntity<PolicySpec>, cluster: string): Json {
       description: `Default deny on ${shortRef(cluster)}${
         exclude.length ? `, outside ${exclude.join(', ')}` : ''
       }: nothing reaches a pod, and a pod reaches nothing but the cluster DNS, unless a policy below allows it.`,
-      endpointSelector: exclude.length
-        ? {
-            matchExpressions: [
-              { key: NAMESPACE_LABEL, operator: 'NotIn', values: exclude },
-            ],
-          }
-        : {},
+      // Pods only: Cilium's own health endpoints have no namespace label,
+      // and NotIn (or an empty selector) would select them, dropping the
+      // nodes' health probes once enforced.
+      endpointSelector: {
+        matchExpressions: [
+          { key: NAMESPACE_LABEL, operator: 'Exists' },
+          ...(exclude.length
+            ? [{ key: NAMESPACE_LABEL, operator: 'NotIn', values: exclude }]
+            : []),
+        ],
+      },
       enableDefaultDeny: { ingress: true, egress: true },
       ingress: [{}],
       egress: [

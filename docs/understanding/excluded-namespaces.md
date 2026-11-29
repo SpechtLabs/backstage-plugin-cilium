@@ -23,10 +23,14 @@ The `default-deny` policy selects every pod whose namespace isn't on the list:
 endpointSelector:
   matchExpressions:
     - key: io.kubernetes.pod.namespace
+      operator: Exists
+    - key: io.kubernetes.pod.namespace
       operator: NotIn
       values:
         - kube-system
 ```
+
+`Exists` keeps it to pods. Cilium's health endpoints, one per node, carry no namespace label, and `NotIn` alone (or an empty selector, with nothing excluded) would select them: the agents' health probes between nodes would be dropped once the policy is enforced.
 
 Pods in an excluded namespace aren't in default deny, so nothing is dropped for them. Everything else stays the same:
 
