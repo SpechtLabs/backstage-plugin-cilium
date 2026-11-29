@@ -1,0 +1,25 @@
+config:
+  # Default state for all rules
+  default: true
+
+  # MD013: Disable line length rule
+  MD013: false
+  MD024: false
+  MD038: false
+  MD060: false
+
+  # MD014: The `terminal` container shows commands with a leading `$ `, so
+  # command-only blocks inside one are deliberate.
+  MD014: false
+
+  # MD046: The `terminal` and `steps` containers wrap fenced blocks in
+  # indented context, which trips the consistency check.
+  MD046: false
+
+# The documentation website is what this config governs, and the workflow's
+# markdownlint job runs the same glob.
+globs:
+  - 'docs/**/*.md'
+
+ignores:
+  - 'docs/node_modules/**'

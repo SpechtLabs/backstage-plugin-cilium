@@ -1,0 +1,62 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: prod
+  title: Production cluster
+spec:
+  type: kubernetes-cluster
+  owner: group:platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: shop
+  annotations:
+    backstage.io/kubernetes-namespace: shop
+    backstage.io/kubernetes-label-selector: app=shop
+    specht-labs.de/cilium-ports: tcp:8080
+spec:
+  type: service
+  lifecycle: production
+  owner: group:shop
+  consumesApis: [orders-api]
+  dependsOn: [resource:prod, resource:shop-db]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: shop-db
+  annotations:
+    backstage.io/kubernetes-namespace: shop
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=shop-db
+    specht-labs.de/cilium-ports: tcp:5432
+spec:
+  type: database
+  owner: group:shop
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders
+  annotations:
+    backstage.io/kubernetes-namespace: orders
+    backstage.io/kubernetes-label-selector: app=orders
+spec:
+  type: service
+  lifecycle: production
+  owner: group:orders
+  providesApis: [orders-api]
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: orders-api
+  annotations:
+    specht-labs.de/cilium-ports: tcp:9000
+spec:
+  type: grpc
+  lifecycle: production
+  owner: group:orders
+  definition: 'syntax = "proto3";'

@@ -1,0 +1,46 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: shop
+  title: Web shop
+  annotations:
+    backstage.io/kubernetes-namespace: shop
+    backstage.io/kubernetes-label-selector: app=shop
+    specht-labs.de/cilium-ports: tcp:8080
+    specht-labs.de/cilium-metrics-ports: tcp:9090
+spec:
+  type: website
+  lifecycle: production
+  owner: group:shop
+  consumesApis: [orders-api, payments-api, billing-api, inventory-api]
+  dependsOn:
+    - resource:prod
+    - resource:shop-db
+    - resource:edge
+    - resource:assets-bucket
+    - component:orders
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: shop-db
+  annotations:
+    backstage.io/kubernetes-namespace: shop
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=shop-db
+    specht-labs.de/cilium-ports: tcp:5432
+    specht-labs.de/cilium-metrics-ports: tcp:9187
+spec:
+  type: database
+  owner: group:shop
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: assets-bucket
+  annotations:
+    specht-labs.de/cilium-dst: fqdn:assets.s3.eu-central-1.amazonaws.com
+    specht-labs.de/cilium-ports: tcp:443
+spec:
+  type: s3-bucket
+  owner: group:shop

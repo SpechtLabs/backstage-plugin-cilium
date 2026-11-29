@@ -1,0 +1,27 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders
+  annotations:
+    backstage.io/kubernetes-namespace: orders
+    backstage.io/kubernetes-label-selector: app=orders
+    specht-labs.de/cilium-ports: tcp:8080
+    specht-labs.de/cilium-metrics-ports: tcp:9090
+spec:
+  type: service
+  lifecycle: production
+  owner: group:orders
+  providesApis: [orders-api]
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: orders-api
+  annotations:
+    specht-labs.de/cilium-ports: tcp:9000
+spec:
+  type: grpc
+  lifecycle: production
+  owner: group:orders
+  definition: 'syntax = "proto3";'

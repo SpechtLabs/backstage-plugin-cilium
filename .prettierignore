@@ -1,0 +1,8 @@
+dist
+dist-types
+coverage
+.yarn
+.changeset/*.md
+# The documentation website: its own npm project, linted by markdownlint
+# (.markdownlint-cli2.yaml) in the docs workflow.
+docs

@@ -1,0 +1,111 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-api
+  annotations:
+    specht-labs.de/cilium-dst: fqdn:api.payments.example.com, fqdn:*.cdn.payments.example.com
+    specht-labs.de/cilium-ports: tcp:443
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:shop
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: billing
+  annotations:
+    specht-labs.de/cilium-dst: cidr:203.0.113.0/24
+    specht-labs.de/cilium-ports: tcp:8443
+spec:
+  type: service
+  lifecycle: production
+  owner: group:finance
+  providesApis: [billing-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: billing-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:finance
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: inventory-api
+  annotations:
+    specht-labs.de/tailnet-dst: svc:inventory
+    specht-labs.de/tailnet-ports: tcp:443
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:warehouse
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: kubernetes-api
+  annotations:
+    specht-labs.de/cilium-dst: entity:kube-apiserver
+    specht-labs.de/cilium-ports: tcp:6443
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:platform
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: letsencrypt-acme
+  annotations:
+    specht-labs.de/cilium-dst: fqdn:acme-v02.api.letsencrypt.org
+    specht-labs.de/cilium-ports: tcp:443
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:platform
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: dns-provider-api
+  annotations:
+    specht-labs.de/cilium-dst: fqdn:api.dns.example.net
+    specht-labs.de/cilium-ports: tcp:443
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:platform
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: shop-zone
+  title: shop.example.com
+  annotations:
+    specht-labs.de/cilium-dst: none
+spec:
+  type: dns-zone
+  owner: group:platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: github
+  title: GitHub
+  annotations:
+    specht-labs.de/cilium-dst: fqdn:github.com, fqdn:api.github.com
+    specht-labs.de/cilium-ports: tcp:443
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform

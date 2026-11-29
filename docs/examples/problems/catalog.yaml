@@ -1,0 +1,196 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: lab
+spec:
+  type: kubernetes-cluster
+  owner: group:platform
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: lab
+spec:
+  type: policy
+  owner: group:platform
+  cluster: resource:lab
+  defaultDeny:
+    exclude: [kube-system]
+  metrics:
+    scraper: component:grafana-agent
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: web
+  annotations:
+    backstage.io/kubernetes-namespace: web
+spec:
+  type: website
+  lifecycle: production
+  owner: group:web
+  consumesApis: [ghost-api, legacy-api, remote-api, backend-api]
+  dependsOn: [resource:lab, component:billing, resource:queue]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backend
+  annotations:
+    backstage.io/kubernetes-namespace: backend
+    backstage.io/kubernetes-label-selector: app=backend
+    specht-labs.de/cilium-ports: tcp:http
+spec:
+  type: service
+  lifecycle: production
+  owner: group:web
+  providesApis: [backend-api]
+  dependsOn: [resource:lab]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: backend-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:web
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: legacy-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:web
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: remote-api
+  annotations:
+    specht-labs.de/tailnet-dst: svc:remote
+    specht-labs.de/tailnet-ports: tcp:443
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:web
+  definition: '{}'
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: billing
+  annotations:
+    backstage.io/kubernetes-namespace: billing
+spec:
+  type: service
+  lifecycle: production
+  owner: group:finance
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: queue
+spec:
+  type: message-queue
+  owner: group:web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: worker
+  annotations:
+    backstage.io/kubernetes-label-selector: app=worker
+spec:
+  type: service
+  lifecycle: production
+  owner: group:web
+  dependsOn: [resource:lab]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: node-agent
+  annotations:
+    specht-labs.de/cilium-namespaces: node-agent, kube-system
+    backstage.io/kubernetes-label-selector: app=node-agent
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  dependsOn: [resource:lab]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: legacy
+  annotations:
+    backstage.io/kubernetes-namespace: Legacy_Apps
+spec:
+  type: service
+  lifecycle: production
+  owner: group:web
+  dependsOn: [resource:lab]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: batch
+  annotations:
+    backstage.io/kubernetes-namespace: batch
+    specht-labs.de/cilium-selector: app in (batch
+spec:
+  type: service
+  lifecycle: production
+  owner: group:web
+  dependsOn: [resource:lab]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cache
+  annotations:
+    backstage.io/kubernetes-namespace: web
+    backstage.io/kubernetes-label-selector: app=cache
+    specht-labs.de/cilium-allow: entity:internet
+spec:
+  type: cache
+  owner: group:web
+  dependsOn: [resource:lab]
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: probe-everything
+spec:
+  type: rule
+  target: cilium:lab
+  owner: group:platform
+  from: [component:prober]
+  to: [api:legacy-api]
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: world-to-office
+spec:
+  type: rule
+  target: cilium:lab
+  owner: group:platform
+  from: [entity:world]
+  to: [cidr:192.0.2.0/24]
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: stray
+spec:
+  type: rule
+  target: cilium:staging
+  owner: group:platform
+  from: [component:web]
+  to: [entity:world]

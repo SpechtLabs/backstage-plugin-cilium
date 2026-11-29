@@ -1,0 +1,158 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: edge
+  title: Edge gateway
+  annotations:
+    backstage.io/kubernetes-namespace: gateways
+    backstage.io/kubernetes-label-selector: gateway.networking.k8s.io/gateway-name=edge
+    specht-labs.de/cilium-ports: tcp:10443
+    specht-labs.de/cilium-allow: entity:world
+spec:
+  type: gateway
+  owner: group:platform
+  dependsOn: [resource:prod, component:envoy-gateway]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: envoy-gateway
+  annotations:
+    backstage.io/kubernetes-namespace: envoy-gateway-system
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/name=envoy-gateway
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  consumesApis: [kubernetes-api]
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: prometheus
+  annotations:
+    backstage.io/kubernetes-namespace: monitoring
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/name=prometheus
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  consumesApis: [kubernetes-api]
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: blackbox-exporter
+  annotations:
+    backstage.io/kubernetes-namespace: monitoring
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/name=blackbox-exporter
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cert-manager
+  annotations:
+    backstage.io/kubernetes-namespace: cert-manager
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/instance=cert-manager
+    specht-labs.de/cilium-selector: '*'
+    specht-labs.de/cilium-ports: tcp:10250
+    specht-labs.de/cilium-allow: entity:kube-apiserver, entity:remote-node
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  consumesApis: [kubernetes-api, letsencrypt-acme]
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: external-dns
+  annotations:
+    backstage.io/kubernetes-namespace: kube-system
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/name=external-dns
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  consumesApis: [kubernetes-api, dns-provider-api]
+  dependsOn: [resource:prod, resource:shop-zone]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cnpg-operator
+  annotations:
+    backstage.io/kubernetes-namespace: cnpg-system
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/name=cloudnative-pg
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  consumesApis: [kubernetes-api]
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cluster-api
+  annotations:
+    specht-labs.de/cilium-namespaces: capi-system, capi-kubeadm-bootstrap-system, capi-kubeadm-control-plane-system
+    specht-labs.de/cilium-allow: entity:kube-apiserver, entity:remote-node
+    specht-labs.de/cilium-ports: tcp:9443
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  consumesApis: [kubernetes-api]
+  dependsOn: [resource:prod, resource:workload-cluster-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: workload-cluster-api
+  title: The workload cluster's control-plane load balancer
+  annotations:
+    specht-labs.de/cilium-dst: cidr:198.51.100.10/32
+    specht-labs.de/cilium-ports: tcp:6443
+spec:
+  type: load-balancer
+  owner: group:platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: turn
+  title: TURN relay
+  annotations:
+    backstage.io/kubernetes-namespace: turn
+    backstage.io/kubernetes-label-selector: app=coturn
+    specht-labs.de/cilium-ports: tcp:3478, udp:*
+    specht-labs.de/cilium-allow: entity:world
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  dependsOn: [resource:prod]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: argocd
+  title: Argo CD
+  annotations:
+    backstage.io/kubernetes-namespace: argocd
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=argocd
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform
+  consumesApis: [kubernetes-api]
+  dependsOn: [resource:prod, component:github]

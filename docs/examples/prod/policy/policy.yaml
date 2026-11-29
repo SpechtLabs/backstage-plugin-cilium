@@ -1,0 +1,20 @@
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: prod
+  title: Production cluster
+spec:
+  type: policy
+  owner: group:platform
+  cluster: resource:prod
+  defaultDeny:
+    exclude: [kube-system]
+  metrics:
+    scraper: component:prometheus
+  tailnetEgress:
+    namespace: tailscale
+    selector: tailscale.com/parent-resource-type=svc
+    consumerNamespaceLabel: tailscale.com/parent-resource-ns
+  publish:
+    repo: acme/k8s-deployment
+    path: cilium/rendered/prod.yaml

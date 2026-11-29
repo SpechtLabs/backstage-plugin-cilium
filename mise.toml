@@ -1,0 +1,7 @@
+# Local tooling, exact pins. Renovate keeps them current.
+[tools]
+node = "24.22.3"
+yarn = "4.19.0"
+# Lints the documentation website (docs/); the same version the docs
+# workflow's markdownlint action runs.
+markdownlint-cli2 = "0.24.2"

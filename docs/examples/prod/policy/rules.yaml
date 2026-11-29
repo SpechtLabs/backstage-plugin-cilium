@@ -1,0 +1,25 @@
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: cnpg-manages-instances
+  title: The CloudNativePG operator reaches its database instances
+spec:
+  type: rule
+  target: cilium:prod
+  owner: group:platform
+  from: [component:cnpg-operator]
+  to: [resource:shop-db]
+  ports: [tcp:8000]
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: blackbox-probes
+  title: The blackbox exporter probes the shop's health endpoints
+spec:
+  type: rule
+  target: cilium:prod
+  owner: group:platform
+  from: [component:blackbox-exporter]
+  to: [component:shop, component:orders]
+  ports: [tcp:8080]

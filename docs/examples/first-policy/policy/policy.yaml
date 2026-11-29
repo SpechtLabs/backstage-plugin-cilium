@@ -1,0 +1,11 @@
+apiVersion: specht-labs.de/v1alpha1
+kind: Cilium
+metadata:
+  name: prod
+  title: Production cluster
+spec:
+  type: policy
+  owner: group:platform
+  cluster: resource:prod
+  defaultDeny:
+    exclude: [kube-system]
