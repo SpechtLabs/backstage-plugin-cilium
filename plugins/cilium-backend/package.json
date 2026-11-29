@@ -1,6 +1,6 @@
 {
   "name": "@spechtlabs/backstage-plugin-cilium-backend",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Renders Cilium network policies (a default deny, and an allow per catalog flow) from the Backstage catalog, serves them to the Cilium frontend plugin, and publishes them to GitHub as a pull request or a push.",
   "license": "Apache-2.0",
   "homepage": "https://backstage-cilium.specht-labs.de",
