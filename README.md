@@ -204,12 +204,11 @@ Every change to a package comes with a changeset (`yarn changeset`).
 Merging to `main` keeps a release pull request open; merging that publishes
 to npm.
 
-The Release workflow publishes through npm's trusted publishing where a
-package trusts `release.yaml`, and with the `NPM_TOKEN` secret where it
-doesn't (npm sets trust up only for a package that exists). Publishes with
-the token are staged: npm holds each version until an owner approves it with
-2FA (`npm stage list`, `npm stage approve <id>`, or on npmjs.com), and shows a
-`0.0.0-stage` placeholder for a package that has no version yet.
+The Release workflow publishes through npm's trusted publishing: every
+package trusts this repository's `release.yaml` on npmjs.com, so there's no
+npm token. npm sets that up only for a package that exists; a new package's
+first version has to be published once with a token, which npm stages until
+an owner approves it with 2FA (`npm stage approve <id>`, or on npmjs.com).
 
 ## License
 
